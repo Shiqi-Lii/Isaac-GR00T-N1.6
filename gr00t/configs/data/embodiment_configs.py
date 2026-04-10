@@ -361,12 +361,11 @@ MODALITY_CONFIGS = {
             ],
             action_configs=[
                 ActionConfig(
-                    rep=ActionRepresentation.ABSOLUTE,   # 这里用 ABSOLUTE，避免框架再做一次 absolute<->relative 转换
-                    type=ActionType.EEF,                 # 末端笛卡尔空间
-                    format=ActionFormat.XYZ_ROTVEC,      # [x,y,z,rx,ry,rz]
+                    rep=ActionRepresentation.ABSOLUTE,  # 这里用 ABSOLUTE，避免框架再做一次 absolute<->relative 转换
+                    type=ActionType.EEF,  # 末端笛卡尔空间
+                    format=ActionFormat.XYZ_ROTVEC,  # [x,y,z,rx,ry,rz]
                 )
             ],
-        
         ),
         "language": ModalityConfig(
             delta_indices=[0],
