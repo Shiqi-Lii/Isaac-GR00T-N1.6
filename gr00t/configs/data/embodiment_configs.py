@@ -343,6 +343,36 @@ MODALITY_CONFIGS = {
             ],
         ),
     },
+    "youngsun": {
+        "video": ModalityConfig(
+            delta_indices=[0],
+            modality_keys=["top"],
+        ),
+        "state": ModalityConfig(
+            delta_indices=[0],
+            modality_keys=[
+                "left_ee_pose",
+            ],
+        ),
+        "action": ModalityConfig(
+            delta_indices=list(range(0, 16)),
+            modality_keys=[
+                "delta_left_ee_pose",
+            ],
+            action_configs=[
+                ActionConfig(
+                    rep=ActionRepresentation.ABSOLUTE,   # 这里用 ABSOLUTE，避免框架再做一次 absolute<->relative 转换
+                    type=ActionType.EEF,                 # 末端笛卡尔空间
+                    format=ActionFormat.XYZ_ROTVEC,      # [x,y,z,rx,ry,rz]
+                )
+            ],
+        
+        ),
+        "language": ModalityConfig(
+            delta_indices=[0],
+            modality_keys=["annotation.human.task_description"],
+        ),
+    },
 }
 
 
