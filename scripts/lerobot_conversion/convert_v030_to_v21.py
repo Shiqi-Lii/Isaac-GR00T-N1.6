@@ -42,7 +42,9 @@ V030 = "v0.3.0"
 V21 = "v2.1"
 
 TARGET_DATA_TEMPLATE = "data/chunk-{episode_chunk:03d}/episode_{episode_index:06d}.parquet"
-TARGET_VIDEO_TEMPLATE = "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4"
+TARGET_VIDEO_TEMPLATE = (
+    "videos/chunk-{episode_chunk:03d}/{video_key}/episode_{episode_index:06d}.mp4"
+)
 
 META_DIR = "meta"
 INFO_FILE = "info.json"
@@ -104,9 +106,7 @@ def parse_group_spec(spec: str | None, dim: int, label: str) -> dict[str, dict[s
     for item in items:
         parts = item.split(":")
         if len(parts) != 3:
-            raise ValueError(
-                f"Invalid {label} group segment '{item}'. Expected 'name:start:end'."
-            )
+            raise ValueError(f"Invalid {label} group segment '{item}'. Expected 'name:start:end'.")
         name, start_str, end_str = parts
         start = int(start_str)
         end = int(end_str)
@@ -184,7 +184,9 @@ def build_video_aliases(video_feature_keys: list[str]) -> dict[str, str]:
     return aliases
 
 
-def build_format_kwargs(episode_row: dict[str, Any], episode_chunk: int, video_key: str | None = None):
+def build_format_kwargs(
+    episode_row: dict[str, Any], episode_chunk: int, video_key: str | None = None
+):
     kwargs: dict[str, Any] = {}
     for key, val in episode_row.items():
         if isinstance(val, (int, float, str)):
@@ -198,11 +200,17 @@ def build_format_kwargs(episode_row: dict[str, Any], episode_chunk: int, video_k
     return kwargs
 
 
-def extract_episode_table(table: pa.Table, episode_index: int, episode_row: dict[str, Any]) -> pa.Table:
+def extract_episode_table(
+    table: pa.Table, episode_index: int, episode_row: dict[str, Any]
+) -> pa.Table:
     if "episode_index" in table.column_names:
         mask = pc.equal(table["episode_index"], pa.scalar(episode_index))
         episode_table = table.filter(mask)
-    elif "index" in table.column_names and "start_index" in episode_row and "end_index" in episode_row:
+    elif (
+        "index" in table.column_names
+        and "start_index" in episode_row
+        and "end_index" in episode_row
+    ):
         start = int(episode_row["start_index"])
         end = int(episode_row["end_index"])
         ge = pc.greater_equal(table["index"], pa.scalar(start))
@@ -369,7 +377,9 @@ def convert(
 
     features = src_info.get("features", {})
     if "observation.state" not in features or "action" not in features:
-        raise ValueError("Source info.json must include features for 'observation.state' and 'action'.")
+        raise ValueError(
+            "Source info.json must include features for 'observation.state' and 'action'."
+        )
 
     state_shape = features["observation.state"].get("shape", [])
     action_shape = features["action"].get("shape", [])
@@ -381,9 +391,9 @@ def convert(
     state_groups = parse_group_spec(state_groups_spec, state_dim, "state") or default_state_groups(
         state_dim
     )
-    action_groups = parse_group_spec(action_groups_spec, action_dim, "action") or default_action_groups(
-        action_dim
-    )
+    action_groups = parse_group_spec(
+        action_groups_spec, action_dim, "action"
+    ) or default_action_groups(action_dim)
 
     logging.info("State groups: %s", state_groups)
     logging.info("Action groups: %s", action_groups)
@@ -400,7 +410,9 @@ def convert(
     write_jsonl(dst / META_DIR / TASKS_FILE, dst_tasks)
 
     video_feature_keys = [
-        key for key, cfg in features.items() if isinstance(cfg, dict) and cfg.get("dtype") == "video"
+        key
+        for key, cfg in features.items()
+        if isinstance(cfg, dict) and cfg.get("dtype") == "video"
     ]
     video_aliases = build_video_aliases(video_feature_keys)
     if transcode_h264 and video_feature_keys and shutil.which("ffmpeg") is None:
@@ -568,8 +580,18 @@ def convert(
         shutil.copy2(src_relative_stats_path, dst / META_DIR / RELATIVE_STATS_FILE)
 
     logging.info("Conversion complete: %s -> %s", src, dst)
-    logging.info("episodes=%d, frames=%d, videos=%d", dst_info["total_episodes"], dst_info["total_frames"], dst_info["total_videos"])
-    logging.info("Generated modality keys: state=%s action=%s video=%s", list(state_groups.keys()), list(action_groups.keys()), list(modality_payload.get("video", {}).keys()))
+    logging.info(
+        "episodes=%d, frames=%d, videos=%d",
+        dst_info["total_episodes"],
+        dst_info["total_frames"],
+        dst_info["total_videos"],
+    )
+    logging.info(
+        "Generated modality keys: state=%s action=%s video=%s",
+        list(state_groups.keys()),
+        list(action_groups.keys()),
+        list(modality_payload.get("video", {}).keys()),
+    )
     if transcode_h264:
         logging.info(
             "Video transcoding enabled: codec=h264, pix_fmt=yuv420p, crf=%d, preset=%s",
@@ -580,9 +602,7 @@ def convert(
 
 def build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description=(
-            "Convert a local LeRobot v0.3.0 dataset into v2.1 layout for GR00T training."
-        )
+        description=("Convert a local LeRobot v0.3.0 dataset into v2.1 layout for GR00T training.")
     )
     parser.add_argument(
         "--src",
